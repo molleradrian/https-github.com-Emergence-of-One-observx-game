@@ -20,6 +20,16 @@ const mimeTypes = {
 
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', '*');
+  res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  res.setHeader('Content-Security-Policy', 'frame-ancestors *');
+  res.setHeader('X-Frame-Options', 'ALLOWALL');
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    return res.end();
+  }
   const urlPath = (req.url || '/').split('?')[0];
 
   if (urlPath === '/api/health' || urlPath === '/health') {
@@ -28,8 +38,94 @@ const server = http.createServer((req, res) => {
       status: 'ok',
       service: 'observx-shader-pilot',
       genieModel: 'Project Genie 3 Latent World Model',
-      port: PORT
+      port: PORT,
+      questEngine: 'Aetherium Quest Master Build',
+      coherence: 99.8
     }));
+  }
+
+  if (urlPath === '/api/quests') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({
+      questId: 'quest-observx-master-01',
+      title: 'Aetherium Quest: Rite of the Shader Pilot',
+      subtitle: 'Project Genie 3 Latent Traversal & Citadel Synchronization',
+      coherenceIndex: 99.8,
+      stages: [
+        {
+          id: 'stage-velocity',
+          title: 'The Phonon Horizon',
+          description: 'Sustain hyper-luminal fractal warp velocity exceeding 1.2 m/s.',
+          targetMetric: 'velocity',
+          targetValue: 1.2,
+          xpReward: 150,
+          icon: '⚡'
+        },
+        {
+          id: 'stage-kinetic-stomp',
+          title: 'Kinetic Stomp Incursion',
+          description: 'Dispatch a 60Hz kinetic prolate pulse > 95N to Arcade City.',
+          targetMetric: 'stomp_force',
+          targetValue: 95.0,
+          xpReward: 200,
+          icon: '🦶'
+        },
+        {
+          id: 'stage-latent-traversal',
+          title: 'Genie 3 Latent Alignment',
+          description: 'Traverse altitude > 2.5 units in the 9D fractal manifold.',
+          targetMetric: 'altitude',
+          targetValue: 2.5,
+          xpReward: 250,
+          icon: '🌀'
+        },
+        {
+          id: 'stage-sensorium',
+          title: 'Sensorium Harmonic Lock',
+          description: 'Modulate master audio filters to achieve 1.618 [PHI] resonance.',
+          targetMetric: 'resonance_phi',
+          targetValue: 1.618,
+          xpReward: 180,
+          icon: '📡'
+        },
+        {
+          id: 'stage-citadel-link',
+          title: 'Citadel Master Ascension',
+          description: 'Synchronize master flight telemetry with the Multi-Game Guild Hub.',
+          targetMetric: 'guild_sync',
+          targetValue: 1.0,
+          xpReward: 350,
+          icon: '🏆'
+        }
+      ],
+      constellationRouting: {
+        arcadeCityPort: 3014,
+        skyMetropolisPort: 3015,
+        observxPort: 3017,
+        guildHubPort: 3023
+      }
+    }));
+  }
+
+  if (urlPath === '/api/telemetry' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const payload = JSON.parse(body || '{}');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          status: 'ok',
+          received: payload,
+          timestamp: Date.now(),
+          service: 'observx-shader-pilot'
+        }));
+      } catch (err) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: err.message }));
+      }
+    });
+    return;
   }
 
   if (urlPath === '/genie_latent_plot.png') {

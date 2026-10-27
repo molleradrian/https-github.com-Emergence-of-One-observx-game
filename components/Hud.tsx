@@ -3,16 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
 */
 
-
-
-
-
-
-
-
-
 import React, { useRef, useEffect } from 'react';
 import { useAppContext } from '../context/AppContext';
+import { questManager } from '../services/questEngine';
 
 // Independent high-performance 2D renderer for HUD overlay
 // Bypasses React state for 60fps updates
@@ -34,8 +27,10 @@ export const Hud: React.FC = () => {
         if (!ctx) return;
 
         let animationFrameId: number;
+        let frameCount = 0;
         
         const render = () => {
+            frameCount++;
             // Handle resize
             if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
                 canvas.width = window.innerWidth;
@@ -57,7 +52,19 @@ export const Hud: React.FC = () => {
             const pitch = cam.rotation[0];
             const yaw = cam.rotation[1];
             const altitude = cameraRef.current.position[1] + 1.49; // Offset by 1.49 so 0 is roughly "ground" level
-            const vY = cameraVelocityRef.current[1];
+            const v = cameraVelocityRef.current;
+            const vY = v[1];
+
+            // Periodically (every 10 frames) update Quest Manager with real flight telemetry
+            if (frameCount % 10 === 0) {
+                const speed = Math.sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+                if (speed > 0.01) {
+                    questManager.recordMetric('velocity', speed);
+                }
+                if (Math.abs(altitude) > 0.1) {
+                    questManager.recordMetric('altitude', Math.abs(altitude));
+                }
+            }
 
             // --- STYLES & COLORS based on Collision State ---
             const currentState = collisionStateRef.current;
@@ -96,7 +103,6 @@ export const Hud: React.FC = () => {
                 ctx.stroke();
                 ctx.fillStyle = `rgba(255,255,255,${0.5 * hudAlpha})`;
                 ctx.fillRect(cx - 1, cy - 1, 2, 2);
-
 
                 // --- READOUTS ---
                 const altText = `ALT: ${altitude.toFixed(2)}`;

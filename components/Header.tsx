@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
 */
 
-
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { CodeIcon, SaveIcon, LoadIcon, UndoIcon, RedoIcon, DocumentPlusIcon, PlayIcon, PauseIcon, StopIcon, ArrowPathIcon } from './Icons';
 import { useAppContext } from '../context/AppContext';
 
@@ -18,8 +17,11 @@ const MenuButton: React.FC<{ onClick?: () => void; disabled?: boolean; children:
     </button>
 );
 
+interface HeaderProps {
+    onOpenQuests?: () => void;
+}
 
-export const Header: React.FC = () => {
+export const Header: React.FC<HeaderProps> = ({ onOpenQuests }) => {
     const {
         playbackState,
         handlePlayPause,
@@ -199,6 +201,18 @@ export const Header: React.FC = () => {
                         title={isSidebarVisible ? "Hide Editor" : "Show Editor"}
                     >
                         <CodeIcon className="text-sm" />
+                    </button>
+                </div>
+
+                {/* Aetherium Quest HUD Trigger */}
+                <div className="flex items-center px-1.5 border-l border-cyan-500/10">
+                    <button
+                        onClick={onOpenQuests}
+                        className="px-2.5 py-1 rounded bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 border border-amber-500/30 hover:border-amber-400 font-orbitron text-xs tracking-wider flex items-center gap-1.5 transition-all shadow-[0_0_10px_rgba(245,158,11,0.15)] active:scale-95"
+                        title="Open Aetherium Quest HUD [Q]"
+                    >
+                        <span>🏆</span>
+                        <span className="font-bold">QUESTS</span>
                     </button>
                 </div>
 
