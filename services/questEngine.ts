@@ -101,6 +101,29 @@ class QuestManager {
       stages: JSON.parse(JSON.stringify(DEFAULT_STAGES)),
       isMasterAchieved: false
     };
+
+    // Hydrate from server state if available
+    if (typeof window !== 'undefined') {
+      this.syncFromServer();
+    }
+  }
+
+  public async syncFromServer() {
+    try {
+      const res = await fetch('/api/quests');
+      if (res.ok) {
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.stages)) {
+          this.state = {
+            ...this.state,
+            ...remote
+          };
+          this.notify();
+        }
+      }
+    } catch {
+      // Offline / local fallback
+    }
   }
 
   public getState(): AetheriumQuestState {
@@ -126,7 +149,10 @@ class QuestManager {
 
     for (const stage of this.state.stages) {
       if (stage.targetMetric === metricId) {
-        stage.currentValue = Math.max(stage.currentValue, value);
+        if (value > stage.currentValue) {
+          stage.currentValue = value;
+          stateChanged = true;
+        }
         if (!stage.completed && stage.currentValue >= stage.targetValue) {
           stage.completed = true;
           this.state.completedStages++;
@@ -149,6 +175,17 @@ class QuestManager {
   }
 
   private async broadcastStageCompletion(stage: QuestStage) {
+    try {
+      await fetch('/api/quests/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          metric: stage.targetMetric,
+          value: stage.currentValue
+        })
+      });
+    } catch {}
+
     // Forward achievement to Guild Hub
     try {
       await fetch('http://localhost:3023/api/telemetry/sync', {

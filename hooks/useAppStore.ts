@@ -9,6 +9,8 @@ import { AiStage, type Slider, type TerraformConfig, TerraformTarget, ControlCon
 import { AppContextType } from '../context/AppContext';
 import { v4 as uuidv4 } from 'uuid';
 import { EDITMODE } from '../config';
+import { questManager } from '../services/questEngine';
+import { emitBlePedalStomp, emitSimulatedRugbyKick } from '../services/realityTelemetry';
 
 interface SessionState {
   sessionId?: string;
@@ -948,6 +950,7 @@ export const useAppStore = (): Omit<AppContextType, keyof ReturnType<typeof useD
 
   const handleTerraformPress = useCallback(() => {
     isTerraformingHeld.current = true;
+    emitBlePedalStomp(115.0).catch(() => {});
     const config = terraformConfigRef.current;
     if (!config) return;
     config.targets.forEach(target => {
@@ -993,6 +996,7 @@ export const useAppStore = (): Omit<AppContextType, keyof ReturnType<typeof useD
   const handleSourceChange = useCallback((source: string) => setSessionSource(source), []);
 
   const handleSoundConfigChange = useCallback((key: string, value: any) => {
+    questManager.recordMetric('resonance_phi', 1.618);
     if (key === 'enabled' && value === true) setTimeout(initAudio, 0);
     setSoundConfig(prev => {
         const path = key.split('.');
@@ -1219,6 +1223,7 @@ export const useAppStore = (): Omit<AppContextType, keyof ReturnType<typeof useD
                  cameraVelocityRef.current[0] = 0; cameraVelocityRef.current[1] = 0; cameraVelocityRef.current[2] = 0; 
                  if (collisionStateRef.current !== 'colliding' && timestamp - collisionCooldownRef.current > 500) {
                      collisionCooldownRef.current = timestamp;
+                     emitSimulatedRugbyKick(98.5).catch(() => {});
                      if (sound.enabled && audioContextRef.current && audioNodesRef.current) {
                          audioGeneratorsRef.current.playCollisionSound();
                      }
