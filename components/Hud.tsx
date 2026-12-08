@@ -158,6 +158,8 @@ export const Hud: React.FC = () => {
     return (
         <canvas 
             ref={canvasRef} 
+            role="img"
+            aria-label="Tactical heads-up display with vessel orientation and telemetry"
             className="fixed inset-0 z-20 pointer-events-none"
         />
     );

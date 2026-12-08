@@ -80,8 +80,9 @@ body {
   transition: all 0.3s ease;
 }
 
-.notebook-textarea:focus {
-  outline: none;
+.notebook-textarea:focus-visible {
+  outline: 3px solid Highlight;
+  outline-offset: 3px;
   border-color: var(--animus-blue);
   box-shadow: 0 0 15px rgba(0, 242, 255, 0.15);
 }
@@ -188,4 +189,10 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--animus-gold);
+}
+
+/* Preserve a clear keyboard focus ring when utility classes suppress outlines. */
+:where(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable="true"]):focus-visible {
+  outline: 3px solid Highlight !important;
+  outline-offset: 3px !important;
 }

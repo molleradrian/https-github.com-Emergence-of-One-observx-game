@@ -300,6 +300,8 @@ export const ShaderCanvas: React.FC = React.memo(() => {
     <>
         <canvas 
             ref={canvasRef} 
+            role="img"
+            aria-label="Animated tactical space scene"
             className="absolute top-0 left-0 w-full h-full"
             style={{
                 imageRendering: isHdEnabled && shouldReduceQuality ? 'pixelated' : 'auto' 

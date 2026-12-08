@@ -33,7 +33,7 @@ const App = () => {
 
   return (
     <AppProvider value={store}>
-      <div className="flex flex-col h-screen bg-black overflow-hidden font-sans select-none text-gray-200">
+      <div className="flex flex-col h-dvh bg-black overflow-hidden font-sans select-none text-gray-200">
         <Header onOpenQuests={() => setIsQuestOpen(true)} />
         
         <main className="flex-1 relative flex overflow-hidden">
